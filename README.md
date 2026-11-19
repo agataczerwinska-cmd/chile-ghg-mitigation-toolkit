@@ -39,6 +39,7 @@ step, its value, its unit and its source.
 | Grid emission factor of a country, region or generating company, built plant by plant | Emissions of all plants / electricity generated, with optional losses | Done |
 | Landfill methane | IPCC 2006 Vol. 5, First Order Decay | Done |
 | Forest land: wood volume to CO2 (harvest, firewood, fire, growth) | IPCC 2006 with Chilean national factors (Gayoso et al.) and inventory growth tables (INGEI 2024) | Done |
+| Look-up of the UK Government (DEFRA) 2025 factors: travel, freight, materials, waste, refrigerants, hotels | Quantity x factor, with gas split and scope | Done |
 | Agriculture, mitigation projects (emission reductions and economics), scenarios | – | Planned |
 
 It also compares saved scenarios across sectors and shows every reference
@@ -81,6 +82,7 @@ Worked examples are in [`notebooks/`](notebooks/).
 | `data/grid_emission_factors.csv` | Electricity grid factors for Chile's SEN | To be documented |
 | `data/forest_factors.csv` | Wood density, biomass expansion factor and root ratio by species | INGEI Chile; Gayoso et al. 2002 |
 | `data/forest_growth.csv` | Annual biomass growth by plantation species and region, and by native forest type | INGEI 2024 |
+| `data/defra_2025.csv` | UK Government GHG Conversion Factors for Company Reporting 2025, all activity sheets in one table | DESNZ / DEFRA. Contains public sector information licensed under the Open Government Licence v3.0 |
 | `data/waste_parameters.csv` | Landfill model parameters (DOC, k, MCF) | IPCC 2006 Vol. 5 and INGEI Chile |
 
 - Net calorific values default to Chile's BNE figures (gross value x 0.95 for

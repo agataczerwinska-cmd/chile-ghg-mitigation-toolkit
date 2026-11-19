@@ -4,7 +4,7 @@ To add a calculator: create a file here with a render() function, then add
 one line to SECTIONS below (and its English names to i18n.py).
 """
 
-from . import combustion, electricity, electrification, forestry, grid, tools, waste
+from . import combustion, defra, electricity, electrification, forestry, grid, tools, waste
 
 # section -> [(page title, address, icon, function)]
 SECTIONS = {
@@ -22,6 +22,7 @@ SECTIONS = {
     ],
     "Herramientas": [
         ("Comparar escenarios", "compare", ":material/compare_arrows:", tools.render_compare),
+        ("Factores DEFRA 2025", "defra", ":material/travel_explore:", defra.render),
         ("Factores y tablas", "tables", ":material/table:", tools.render_tables),
     ],
 }

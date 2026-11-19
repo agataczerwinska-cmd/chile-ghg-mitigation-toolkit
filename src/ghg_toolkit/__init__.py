@@ -18,6 +18,7 @@ from .electricity import breakdown_from_electricity
 from .grid import RENEWABLE, grid_factor, plant_emissions
 from .forestry import breakdown_from_biomass_growth, breakdown_from_forest_growth, breakdown_from_wood_volume
 from .factors import (
+    load_defra,
     load_forest_growth,
     load_forest_factors,
     TABLE_FILES,
@@ -35,6 +36,7 @@ from .waste import fod_series, half_life_years
 from .transport import emissions_from_distance, emissions_from_fuel_volume
 
 __all__ = [
+    "load_defra",
     "breakdown_from_biomass_growth",
     "load_forest_growth",
     "RENEWABLE",

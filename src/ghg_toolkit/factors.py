@@ -62,7 +62,17 @@ def load_forest_growth() -> pd.DataFrame:
     return pd.read_csv(DATA_DIR / "forest_growth.csv")
 
 
+@lru_cache(maxsize=None)
+def load_defra() -> pd.DataFrame:
+    """UK Government GHG Conversion Factors for Company Reporting 2025 (DESNZ), long format.
+
+    Contains public sector information licensed under the Open Government Licence v3.0.
+    """
+    return pd.read_csv(DATA_DIR / "defra_2025.csv", dtype={"scope": str})
+
+
 TABLE_FILES = {
+    "defra_2025.csv": load_defra,
     "forest_growth.csv": load_forest_growth,
     "forest_factors.csv": load_forest_factors,
     "emission_factors.csv": load_emission_factors,

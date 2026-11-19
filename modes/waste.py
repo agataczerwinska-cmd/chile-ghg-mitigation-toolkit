@@ -28,9 +28,19 @@ def render() -> None:
 
         st.subheader(T("2. ¿Cuánto y cuándo?"))
         tonnes = num_input(T("Residuos depositados (t por año)"), min_value=0.0, value=1000.0, step=100.0)
-        first, last = st.slider(T("Años de depósito"), 1990, 2050, (2014, 2050))
+        year_a, year_b = st.columns(2)
+        first = int(year_a.number_input(T("Primer año de depósito"), 1900, 2100, 2014, step=1, format="%d", key="waste_first"))
+        last = int(year_b.number_input(T("Último año del cálculo"), 1900, 2100, 2050, step=1, format="%d", key="waste_last"))
+        if last < first:
+            st.warning(T("El último año no puede ser anterior al primero. Se usa el primer año como último."))
+            last = first
         stop = st.checkbox(T("Dejar de depositar desde un año"), help=T("Sirve para ver la inercia: el relleno sigue emitiendo después de cerrar o de desviar el residuo."))
-        stop_year = st.slider(T("Último año con depósito"), first, last, min(2030, last)) if stop else last
+        stop_year = last
+        if stop:
+            stop_year = int(st.number_input(T("Último año con depósito"), 1900, 2100, min(2030, last), step=1, format="%d", key="waste_stop"))
+            if not first <= stop_year <= last:
+                stop_year = min(max(stop_year, first), last)
+                st.warning(T("El último año con depósito debe estar entre el primer y el último año. Se usa:") + f" {stop_year}")
 
         st.subheader(T("3. Parámetros"))
         key = f"{waste_type}_{site}_{zone}"

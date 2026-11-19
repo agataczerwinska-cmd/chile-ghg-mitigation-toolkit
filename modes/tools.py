@@ -19,6 +19,7 @@ TABLE_NAMES = {
     "Forestal: densidad, FEB y raíces": "forest_factors.csv",
     "Forestal: crecimiento anual (INGEI 2024)": "forest_growth.csv",
     "Densidad de la leña por especie": "wood_density.csv",
+    "DEFRA 2025 (Reino Unido)": "defra_2025.csv",
 }
 assert set(TABLE_NAMES.values()) == set(TABLE_FILES)
 
