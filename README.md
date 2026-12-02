@@ -40,7 +40,9 @@ step, its value, its unit and its source.
 | Landfill methane | IPCC 2006 Vol. 5, First Order Decay | Done |
 | Forest land: wood volume to CO2 (harvest, firewood, fire, growth) | IPCC 2006 with Chilean national factors (Gayoso et al.) and inventory growth tables (INGEI 2024) | Done |
 | Look-up of the UK Government (DEFRA) 2025 factors: travel, freight, materials, waste, refrigerants, hotels | Quantity x factor, with gas split and scope | Done |
-| Agriculture, mitigation projects (emission reductions and economics), scenarios | – | Planned |
+| Mitigation project: emission reductions against a baseline, year by year, with a grid factor that can fall over time | HuellaChile reduction rules (NCh-ISO 14064-2): baseline − project − leakage + removals | Done |
+| Abatement cost of a measure and abatement cost curve (MACC) for several measures, compared with a carbon price | Present value of extra costs ÷ (present value of) reductions, as taught in the course | Done |
+| Agriculture, scenarios and projections | – | Planned |
 
 It also compares saved scenarios across sectors and shows every reference
 table. When run locally the tables are editable, so country-specific (Tier 2)

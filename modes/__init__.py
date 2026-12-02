@@ -4,7 +4,7 @@ To add a calculator: create a file here with a render() function, then add
 one line to SECTIONS below (and its English names to i18n.py).
 """
 
-from . import combustion, defra, electricity, electrification, forestry, grid, tools, waste
+from . import combustion, defra, electricity, electrification, forestry, grid, projects, tools, waste
 
 # section -> [(page title, address, icon, function)]
 SECTIONS = {
@@ -20,6 +20,10 @@ SECTIONS = {
     "Uso de la tierra": [
         ("Bosques", "forests", ":material/forest:", forestry.render),
     ],
+    "Mitigación": [
+        ("Proyecto de mitigación", "mitigation-project", ":material/trending_down:", projects.render),
+        ("Curva de abatimiento", "abatement-curve", ":material/bar_chart:", projects.render_macc),
+    ],
     "Herramientas": [
         ("Comparar escenarios", "compare", ":material/compare_arrows:", tools.render_compare),
         ("Factores DEFRA 2025", "defra", ":material/travel_explore:", defra.render),
@@ -29,6 +33,5 @@ SECTIONS = {
 
 PLANNED = [
     "Agropecuario",
-    "Proyectos de mitigación: reducciones y análisis económico",
     "Escenarios y proyección",
 ]

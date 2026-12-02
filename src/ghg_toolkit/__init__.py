@@ -15,6 +15,7 @@ from .electrification import (
     breakdown_electric_vehicle,
 )
 from .electricity import breakdown_from_electricity
+from .economics import abatement_costs, capital_recovery_factor, discount_factors, linear_path, yearly_flows
 from .grid import RENEWABLE, grid_factor, plant_emissions
 from .forestry import breakdown_from_biomass_growth, breakdown_from_forest_growth, breakdown_from_wood_volume
 from .factors import (
@@ -36,6 +37,11 @@ from .waste import fod_series, half_life_years
 from .transport import emissions_from_distance, emissions_from_fuel_volume
 
 __all__ = [
+    "abatement_costs",
+    "capital_recovery_factor",
+    "discount_factors",
+    "linear_path",
+    "yearly_flows",
     "load_defra",
     "breakdown_from_biomass_growth",
     "load_forest_growth",
