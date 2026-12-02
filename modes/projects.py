@@ -118,33 +118,42 @@ def render() -> None:
         "Proyecto de mitigación",
         "Compara una medida con su línea base: reducción de emisiones año a año y costo por tonelada evitada (costo de abatimiento).",
     )
-    left, right = st.columns([1, 2], gap="large")
-
-    with left:
-        st.subheader(T("1. Evaluación"))
-        name = st.text_input(T("Nombre de la medida"), value=T("Auto eléctrico en vez de auto a gasolina"), key=f"pr_name_{lang()}")
-        a, b = st.columns(2)
-        first_year = int(a.number_input(T("Primer año"), 1990, 2100, 2026, step=1, format="%d", key="pr_first"))
-        n_years = int(b.number_input(T("Años de evaluación"), 1, 60, 13, step=1, format="%d", key="pr_years", help=T("Vida útil u horizonte de evaluación.")))
+    st.subheader(T("1. Evaluación"))
+    a, b, c = st.columns([2, 1, 1])
+    name = a.text_input(T("Nombre de la medida"), value=T("Auto eléctrico en vez de auto a gasolina"), key=f"pr_name_{lang()}")
+    first_year = int(b.number_input(T("Primer año"), 1990, 2100, 2026, step=1, format="%d", key="pr_first"))
+    n_years = int(c.number_input(T("Años de evaluación"), 1, 60, 13, step=1, format="%d", key="pr_years", help=T("Vida útil u horizonte de evaluación.")))
+    a, b, c, d = st.columns(4)
+    with a:
         rate = num_input(T("Tasa de descuento (%)"), 0.0, 100.0, 6.0, key="pr_rate", help=T("Cuánto menos vale el dinero (y cada tonelada evitada) en el futuro que hoy. Los valores de cada año se dividen por (1 + tasa) elevado al número de años desde el primero. Una tasa más alta da menos peso a los ahorros futuros.")) / 100
+    with b:
         currency = st.radio(T("Moneda de los costos"), ["CLP", "US$"], horizontal=True, key="pr_currency")
+    with c:
         fx = num_input(T("Tipo de cambio (CLP por US$)"), 0.01, None, 993.0, key="pr_fx")
+    with d:
         n_units = num_input(T("Número de equipos o vehículos iguales"), 1.0, None, 1.0, key="pr_units", help=T("Los datos de abajo son por unidad; costos y emisiones se multiplican por este número."))
 
+    base_col, project_col = st.columns(2, gap="large")
+    with base_col:
         st.subheader(T("2. Línea base (sin el proyecto)"))
         st.caption(T("Lo que pasaría sin la medida, por ejemplo comprar un auto a gasolina."))
         base = _scenario("base", currency)
+    with project_col:
         st.subheader(T("3. Medida de mitigación (con el proyecto)"))
+        st.caption(T("Lo que se hace en su lugar, por ejemplo comprar un auto eléctrico."))
         project = _scenario("project", currency)
 
-        years = list(range(first_year, first_year + n_years))
-        uses_grid = ELECTRICITY in (base["source"], project["source"])
+    years = list(range(first_year, first_year + n_years))
+    uses_grid = ELECTRICITY in (base["source"], project["source"])
+    grid_col, extra_col = st.columns(2, gap="large")
+    with grid_col:
         grid = _grid_path(years) if uses_grid else [0.0] * n_years
-
+    with extra_col if uses_grid else grid_col:
+        st.subheader(T("Otros datos"))
+        carbon_price = num_input(T("Precio del carbono para comparar (US$/t CO2e)"), value=5.0, key="pr_carbon_price", help=T("Impuesto verde de Chile: 5 US$/t CO2."))
         with st.expander(T("Fugas y remociones (HuellaChile)")):
             leakage = num_input(T("Fugas al año (t CO2e)"), value=0.0, key="pr_leakage", help=T("Emisiones que el proyecto causa fuera de su límite."))
             removals = num_input(T("Remociones al año (t CO2e)"), value=0.0, key="pr_removals", help=T("CO2 que el proyecto captura, por ejemplo con árboles."))
-        carbon_price = num_input(T("Precio del carbono para comparar (US$/t CO2e)"), value=5.0, key="pr_carbon_price", help=T("Impuesto verde de Chile: 5 US$/t CO2."))
 
     flows = yearly_flows(
         first_year,
@@ -162,8 +171,9 @@ def render() -> None:
     to_usd = 1 / fx if currency == "CLP" else 1.0
     to_clp = 1.0 if currency == "CLP" else fx
 
-    with right:
-        st.subheader(T("Resultado"))
+    st.divider()
+    with st.container():
+        st.header(T("Resultado"))
         a, b, c = st.columns(3)
         a.metric(T("Reducción total"), f"{number(costs['total_reduction_t'])} t CO2e")
         b.metric(T("Costo de abatimiento"), "–" if costs["option_3"] != costs["option_3"] else f"{number(costs['option_3'] * to_usd)} US$/t")

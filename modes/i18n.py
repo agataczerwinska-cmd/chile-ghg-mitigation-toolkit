@@ -475,6 +475,9 @@ UI = {
     "de": "of",
     "el primer año": "in the first year",
     "medidas convienen y reducen": "measures pay off and reduce",
+    # project layout
+    "Lo que se hace en su lugar, por ejemplo comprar un auto eléctrico.": "What is done instead, for example buying an electric car.",
+    "Otros datos": "Other data",
 }
 
 # Labels that come from the CSV files in /data
