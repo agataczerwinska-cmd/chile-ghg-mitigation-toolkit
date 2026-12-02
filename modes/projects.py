@@ -126,7 +126,7 @@ def render() -> None:
         a, b = st.columns(2)
         first_year = int(a.number_input(T("Primer año"), 1990, 2100, 2026, step=1, format="%d", key="pr_first"))
         n_years = int(b.number_input(T("Años de evaluación"), 1, 60, 13, step=1, format="%d", key="pr_years", help=T("Vida útil u horizonte de evaluación.")))
-        rate = num_input(T("Tasa de descuento (%)"), 0.0, 100.0, 6.0, key="pr_rate", help=T("En clase: 6 % social, 10 % privada.")) / 100
+        rate = num_input(T("Tasa de descuento (%)"), 0.0, 100.0, 6.0, key="pr_rate", help=T("Cuánto menos vale el dinero (y cada tonelada evitada) en el futuro que hoy. Los valores de cada año se dividen por (1 + tasa) elevado al número de años desde el primero. Una tasa más alta da menos peso a los ahorros futuros.")) / 100
         currency = st.radio(T("Moneda de los costos"), ["CLP", "US$"], horizontal=True, key="pr_currency")
         fx = num_input(T("Tipo de cambio (CLP por US$)"), 0.01, None, 993.0, key="pr_fx")
         n_units = num_input(T("Número de equipos o vehículos iguales"), 1.0, None, 1.0, key="pr_units", help=T("Los datos de abajo son por unidad; costos y emisiones se multiplican por este número."))

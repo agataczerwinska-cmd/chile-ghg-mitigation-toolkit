@@ -414,7 +414,7 @@ UI = {
     "Emisiones del proyecto": "Project emissions",
     "Emisiones línea base": "Baseline emissions",
     "Emisiones que el proyecto causa fuera de su límite.": "Emissions the project causes outside its boundary.",
-    "En clase: 6 % social, 10 % privada.": "In class: 6 % social, 10 % private.",
+    "Cuánto menos vale el dinero (y cada tonelada evitada) en el futuro que hoy. Los valores de cada año se dividen por (1 + tasa) elevado al número de años desde el primero. Una tasa más alta da menos peso a los ahorros futuros.": "How much less money (and each tonne avoided) is worth in the future than today. Each year's values are divided by (1 + rate) raised to the number of years since the first one. A higher rate gives less weight to future savings.",
     "En el tiempo": "Over time",
     "Energía que usa": "Energy it uses",
     "Escribir las emisiones (t CO2e/año)": "Type the emissions (t CO2e/year)",
