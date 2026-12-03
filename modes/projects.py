@@ -113,6 +113,45 @@ def _emissions(scenario: dict, grid: list, n: int) -> list:
     return [scenario["t_per_year"]] * n
 
 
+def _emissions_chart(flows: pd.DataFrame) -> alt.Chart:
+    """Baseline as a strong neutral line, the measure in colour, the gap shaded as the reduction."""
+    dark = getattr(st.context.theme, "type", None) == "dark"
+    baseline_colour = "#ffffff" if dark else "#000000"
+    measure_colour = "#2e9e5b"
+    base_name, measure_name, gap_name = T("Línea base"), T("Medida de mitigación"), T("Reducción de emisiones")
+    data = pd.DataFrame(
+        {
+            "year": [str(y) for y in flows.index],
+            "baseline": flows["baseline_t"].values,
+            "project": flows["project_t"].values,
+        }
+    )
+    top = max(data["baseline"].max(), data["project"].max(), 0) / 0.75 or 1
+    colours = alt.Scale(domain=[base_name, measure_name, gap_name], range=[baseline_colour, measure_colour, "#8fd9a8"])
+    legend = alt.Legend(title=None, orient="bottom", symbolType="square", symbolSize=150, symbolOpacity=1, labelFontSize=13)
+    x = alt.X("year:O", title=T("Año"), axis=alt.Axis(labelAngle=0))
+    y_scale = alt.Scale(domain=[0, top], nice=False)
+    gap = (
+        alt.Chart(data)
+        .transform_calculate(series=f"'{gap_name}'")
+        .mark_area(opacity=0.35)
+        .encode(x=x, y=alt.Y("project:Q", scale=y_scale, title="t CO2e"), y2="baseline:Q", color=alt.Color("series:N", scale=colours, legend=legend))
+    )
+    long = data.melt("year", ["baseline", "project"], var_name="key", value_name="t")
+    long["series"] = long["key"].map({"baseline": base_name, "project": measure_name})
+    lines = (
+        alt.Chart(long)
+        .mark_line(strokeWidth=3, point=alt.OverlayMarkDef(size=45, filled=True))
+        .encode(
+            x=x,
+            y=alt.Y("t:Q", scale=y_scale, title="t CO2e"),
+            color=alt.Color("series:N", scale=colours, legend=legend),
+            tooltip=[alt.Tooltip("year:O", title=T("Año")), alt.Tooltip("series:N", title=" "), alt.Tooltip("t:Q", title="t CO2e", format=",.2f")],
+        )
+    )
+    return (gap + lines).properties(height=360)
+
+
 def render() -> None:
     header(
         "Proyecto de mitigación",
@@ -133,27 +172,23 @@ def render() -> None:
     with d:
         n_units = num_input(T("Número de equipos o vehículos iguales"), 1.0, None, 1.0, key="pr_units", help=T("Los datos de abajo son por unidad; costos y emisiones se multiplican por este número."))
 
-    base_col, project_col = st.columns(2, gap="large")
-    with base_col:
-        st.subheader(T("2. Línea base (sin el proyecto)"))
-        st.caption(T("Lo que pasaría sin la medida, por ejemplo comprar un auto a gasolina."))
-        base = _scenario("base", currency)
-    with project_col:
-        st.subheader(T("3. Medida de mitigación (con el proyecto)"))
-        st.caption(T("Lo que se hace en su lugar, por ejemplo comprar un auto eléctrico."))
-        project = _scenario("project", currency)
+    st.subheader(T("2. Línea base (sin el proyecto)"))
+    st.caption(T("Lo que pasaría sin la medida, por ejemplo comprar un auto a gasolina."))
+    base = _scenario("base", currency)
+
+    st.subheader(T("3. Medida de mitigación (con el proyecto)"))
+    st.caption(T("Lo que se hace en su lugar, por ejemplo comprar un auto eléctrico."))
+    project = _scenario("project", currency)
 
     years = list(range(first_year, first_year + n_years))
     uses_grid = ELECTRICITY in (base["source"], project["source"])
-    grid_col, extra_col = st.columns(2, gap="large")
-    with grid_col:
-        grid = _grid_path(years) if uses_grid else [0.0] * n_years
-    with extra_col if uses_grid else grid_col:
-        st.subheader(T("Otros datos"))
-        carbon_price = num_input(T("Precio del carbono para comparar (US$/t CO2e)"), value=5.0, key="pr_carbon_price", help=T("Impuesto verde de Chile: 5 US$/t CO2."))
-        with st.expander(T("Fugas y remociones (HuellaChile)")):
-            leakage = num_input(T("Fugas al año (t CO2e)"), value=0.0, key="pr_leakage", help=T("Emisiones que el proyecto causa fuera de su límite."))
-            removals = num_input(T("Remociones al año (t CO2e)"), value=0.0, key="pr_removals", help=T("CO2 que el proyecto captura, por ejemplo con árboles."))
+    grid = _grid_path(years) if uses_grid else [0.0] * n_years
+
+    st.subheader(T("5. Otros datos") if uses_grid else T("4. Otros datos"))
+    carbon_price = num_input(T("Precio del carbono para comparar (US$/t CO2e)"), value=5.0, key="pr_carbon_price", help=T("Impuesto verde de Chile: 5 US$/t CO2."))
+    with st.expander(T("Fugas y remociones (HuellaChile)")):
+        leakage = num_input(T("Fugas al año (t CO2e)"), value=0.0, key="pr_leakage", help=T("Emisiones que el proyecto causa fuera de su límite."))
+        removals = num_input(T("Remociones al año (t CO2e)"), value=0.0, key="pr_removals", help=T("CO2 que el proyecto captura, por ejemplo con árboles."))
 
     flows = yearly_flows(
         first_year,
@@ -181,11 +216,7 @@ def render() -> None:
         if costs["total_reduction_t"] <= 0:
             st.warning(T("La medida no reduce emisiones frente a la línea base, así que no tiene costo de abatimiento."))
 
-        chart = pd.DataFrame(
-            {T("Línea base"): flows["baseline_t"].values, T("Medida de mitigación"): flows["project_t"].values},
-            index=[str(y) for y in years],
-        )
-        st.line_chart(chart, y_label="t CO2e", x_label=T("Año"))
+        st.altair_chart(_emissions_chart(flows), use_container_width=True)
 
         st.subheader(T("Costo de abatimiento"))
         options = [
